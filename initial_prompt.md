@@ -42,6 +42,10 @@ The long‑term intent is  a drawing app, and a **research and demonstration pla
 
 This document defines the **baseline system architecture**, **data model**, and **execution loop**, with scalability as a first‑class constraint.
 
+**North star direction:** introduce a graph‑native *algorithm pipeline* with two lanes:
+post‑stroke (commit) and pre‑render (view). The renderer consumes projection‑ready
+geometry from the pipeline and never depends on Groggy for frame‑time work.
+
 ---
 
 ## 2. Core Design Constraints
@@ -61,11 +65,15 @@ This document defines the **baseline system architecture**, **data model**, and 
 * Incremental processing (no batch waits)
 * Avoid unnecessary allocations
 * Designed for real‑time inference hooks
+* Prefer bulk operations and lowest‑complexity paths to reduce lag
+* Defer heavy work to stroke end or explicit user actions
+* Renderer must be O(1) or O(k) per edit, never O(n) over full session
+* Pipeline outputs are cached and invalidated surgically (stroke + viewport)
 
 ### 2.3 Architectural Constraints
 
 * **Python UI layer** (fast iteration, portability)
-* **Rust‑backed compute layer** (via Python bindings via Groggy)
+* **Groggy as the central graph store** (Rust‑backed compute via Python bindings)
 * No hard dependency on network or services
 * Single‑process, single‑window baseline
 * Scales from toy to research‑grade without redesign
@@ -84,6 +92,27 @@ This document defines the **baseline system architecture**, **data model**, and 
 ## 3. Conceptual Model
 
 The sketchpad is treated as a **continuous signal generator**, not a bitmap editor.
+
+**Pipeline model:** raw samples are transformed into derived representations
+via a functional pipeline (smoothing, resampling, simplification, LOD), producing
+projection‑ready geometry for the renderer.
+
+**Pipeline recipes (brush definitions):**
+
+```text
+Brush: pencil
+Commit pipeline:
+  - resample(step=1.5)
+  - smooth(kind=catmull_rom, tension=0.5)
+  - pressure_width(min=1.0, max=3.5)
+  - lod_pack(levels=[0,1,2], tolerances=[0.5, 1.5, 4.0])
+  - bbox()
+View pipeline:
+  - lod_select(by_zoom=true)
+  - effects(selection_highlight=true, hover=true)
+  - clip_to_viewport()
+  - project_to_device()
+```
 
 At the lowest level, the system records **drots**, composed of:
 
@@ -121,6 +150,8 @@ Drot Sample:
 ```
 
 Captured at pointer‑event frequency.
+
+**Source of truth:** samples are stored as Groggy node attributes.
 
 ---
 
@@ -170,6 +201,9 @@ Edge:
 
 This is the **bridge to Groggy** (or similar systems).
 
+**Note:** Smoothing should be expressed as a Groggy algorithm (builder DSL)
+over temporal adjacency, attaching smoothed attributes back onto nodes.
+
 ---
 
 ## 5. System Architecture
@@ -196,6 +230,7 @@ This is the **bridge to Groggy** (or similar systems).
 │  - Curve fitting        │
 │  - Graph construction   │
 │  - Feature extraction   │
+│  - Pipeline (commit/view)│
 └───────────┬─────────────┘
             │
             ▼
@@ -224,6 +259,7 @@ This is the **bridge to Groggy** (or similar systems).
 * Samples update the active stroke
 * Derived structures are updated incrementally
 * Rendering updates continuously
+* Commit pipeline runs on stroke end; view pipeline runs per‑render / viewport change
 
 No blocking operations in the UI thread.
 
@@ -340,4 +376,3 @@ This sketchpad is a **sensor**, not a paintbrush.
 ---
 
 *This document is the foundation. Future iterations will extend this directory with implementation files, experiments, and design notes.*
-
