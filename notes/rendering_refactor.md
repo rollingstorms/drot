@@ -231,6 +231,61 @@ Acceptance
 - Backend switch possible.
 - Performance gains demonstrated in stress tests.
 
+Status: Deferred until renderer choice is finalized (Qt vs alternative).
+
+---
+
+## Toolbox Overlay (Tab)
+
+### Purpose
+
+Tab opens a modular toolbox overlay for tools, brush settings (pipeline params),
+effects, selection info, and quick actions. It is registry‑driven and dispatches
+commands (no direct doc mutation).
+
+### Behavior
+
+- Tab down: show overlay (hold‑to‑show default).
+- Tab up: hide overlay unless pinned.
+- Optional toggle: Ctrl+Tab or single‑tap mode.
+
+### Modules (target)
+
+drot/ui/toolbox/
+  overlay.py
+  registry.py
+  panels/
+    tools.py
+    brush_settings.py
+    effects.py
+    selection.py
+    info.py
+    quick_actions.py
+  layout.py
+  state.py
+
+### Panel Contract
+
+- id, title, order
+- when(ctx) -> bool
+- build_widget(ctx) -> QWidget
+- optional on_open/on_close
+
+### Migration Steps
+
+Phase T0 — Overlay skeleton
+- Overlay widget + registry
+- Tools panel + Quick Actions panel
+- Tab hold‑to‑show behavior
+
+Phase T1 — Brush settings + effects
+- Bind brush params to pipeline recipes
+- View vs commit op toggles
+
+Phase T2 — Selection + info
+- Selection panel
+- Perf HUD
+
 ---
 
 ## Target File/Module Layout
@@ -241,6 +296,18 @@ drot/
     window.py
     view_graphics.py        # Tier 0 view
     view_gpu.py             # later
+    toolbox/
+      overlay.py
+      registry.py
+      panels/
+        tools.py
+        brush_settings.py
+        effects.py
+        selection.py
+        info.py
+        quick_actions.py
+      layout.py
+      state.py
   doc/
     document.py
     commands.py

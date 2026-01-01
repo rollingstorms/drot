@@ -75,7 +75,8 @@ def test_undo_removes_last_stroke_from_render_state() -> None:
     draw_line(60)
     assert len(view._doc.strokes_in_order()) == 2
 
-    QTest.keyClick(view, Qt.Key.Key_Z, Qt.KeyboardModifier.ControlModifier)
+    ctx = view.command_context()
+    view.dispatcher.execute("edit.undo", ctx)
     app.processEvents()
 
     assert len(view._doc.strokes_in_order()) == 1

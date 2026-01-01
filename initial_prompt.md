@@ -114,6 +114,13 @@ View pipeline:
   - project_to_device()
 ```
 
+**Toolbox overlay (Tab):**
+
+The toolbox is a first‑class, modular overlay that appears on Tab and exposes
+tools, brush settings (pipeline params), effects, and quick actions. Panels
+are registry‑driven and dispatch commands; they do not mutate document state
+directly.
+
 At the lowest level, the system records **drots**, composed of:
 
 * Time

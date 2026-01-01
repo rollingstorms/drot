@@ -4,6 +4,8 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QMainWindow
 
 from drot.ui.view_graphics import DrotViewGraphics
+from drot.ui.menu.builder_qt import build_menu_bar
+from drot.ui.menu.registry import default_menus
 
 
 class DrotWindow(QMainWindow):
@@ -15,6 +17,13 @@ class DrotWindow(QMainWindow):
         self._save_bundle_path = save_bundle_path
         self.view.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.view.setFocus()
+        build_menu_bar(
+            self.menuBar(),
+            default_menus(),
+            self.view.command_registry,
+            self.view.dispatcher,
+            self.view.command_context,
+        )
 
     def keyPressEvent(self, event) -> None:
         self.view.keyPressEvent(event)

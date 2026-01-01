@@ -44,3 +44,27 @@ class DeleteStroke(Command):
         if self.snapshot is None:
             raise RuntimeError("DeleteStroke missing snapshot for undo.")
         return AddStroke(self.snapshot, index=self.index)
+
+
+@dataclass
+class ModifyStrokeStyle(Command):
+    stroke_id: int
+    new_style: dict
+    previous_style: dict | None = None
+
+    def apply(self, doc: Document) -> None:
+        stroke = doc.get_stroke(self.stroke_id)
+        if self.previous_style is None:
+            self.previous_style = {
+                "color": stroke.style.color,
+                "width": stroke.style.width,
+                "opacity": stroke.style.opacity,
+            }
+        stroke.style.color = self.new_style.get("color", stroke.style.color)
+        stroke.style.width = self.new_style.get("width", stroke.style.width)
+        stroke.style.opacity = self.new_style.get("opacity", stroke.style.opacity)
+
+    def invert(self, doc: Document) -> "Command":
+        if self.previous_style is None:
+            raise RuntimeError("ModifyStrokeStyle missing previous style.")
+        return ModifyStrokeStyle(self.stroke_id, self.previous_style)

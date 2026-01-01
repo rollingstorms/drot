@@ -34,6 +34,26 @@ Smoothing toggle (enabled by default):
 - Press `Shift+S` to cycle smoothing strength (window size).
 - Press `Z` to undo the last stroke.
 
+Keymap and menus:
+- Commands and keybindings are registered via `drot/commands` and `drot/keymap`.
+- Menus are generated from specs in `drot/ui/menu`.
+
+Toolbox overlay:
+- Hold `Tab` to show the toolbox overlay (tools + quick actions).
+- Selection panel appears when strokes are selected.
+- Brush settings panel includes smoothing toggle and window size.
+
+Export:
+- `Ctrl/Cmd+E` exports a PNG.
+- File menu also supports SVG export.
+- File menu supports SVG import.
+
+Renderer backend:
+- View menu switches CPU/GPU backend (GPU is a stub today).
+
+Config:
+- Global defaults live in `drot/config.py` (brush smooth window, resample step, zoom step).
+
 ## Notes
 
 - macOS-first, PySide6 UI.

@@ -25,11 +25,14 @@ class StrokeModel:
     samples: list[Sample]
     style: StrokeStyle = field(default_factory=StrokeStyle)
     smoothed_points: list[tuple[float, float]] | None = None
+    derived: dict = field(default_factory=dict)
 
     def points(self) -> list[tuple[float, float]]:
         return [(s.x, s.y) for s in self.samples]
 
     def render_points(self) -> list[tuple[float, float]]:
+        if "render_points" in self.derived:
+            return self.derived["render_points"]
         if self.smoothed_points:
             return self.smoothed_points
         return self.points()
